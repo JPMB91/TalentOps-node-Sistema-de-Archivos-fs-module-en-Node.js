@@ -202,7 +202,7 @@ class ProcesadorArchivos {
       const archivos = await fs.readdir(this.directorioBase, {
         recursive: true,
       });
-  
+
       const resultadosBackup = {
         exitosos: [],
         fallidos: [],
@@ -272,6 +272,30 @@ class ProcesadorArchivos {
     setInterval(async () => {
       await this.backUpAutomatico();
     }, intervalo * 60 * 1000);
+  }
+
+  async buscarPorPalabra(palabra) {
+    const archivos = await fs.readdir(this.directorioBase);
+
+    const resultados = [];
+
+    for (const archivo of archivos) {
+      if (archivo.endsWith(".txt") || archivo.endsWith(".md")) {
+        const texto = await fs.readFile(
+          path.join(this.directorioBase, archivo),
+          "utf8"
+        );
+
+        if (texto.includes(palabra)) {
+          resultados.push(archivo);
+        }
+      }
+    }
+    console.log(
+      `Archivos encontrados conteniendo ${palabra}: ${resultados.join(", ")}`
+    );
+
+    return resultados;
   }
 }
 
@@ -346,6 +370,10 @@ async function demostrarSistemaArchivos() {
 
   // Backup
   await procesador.backUpAutomatico();
+
+  // Busqueda por palabra
+
+  await procesador.buscarPorPalabra("documento");
 
   console.log("\n🎯 Sistema de archivos completado exitosamente!");
 }
